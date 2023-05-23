@@ -54,23 +54,18 @@ func getTxInfoFromEtherScan(addr string, start, end int64, page int, offset int,
 	url = strings.ReplaceAll(url, "{offset}", strconv.Itoa(offset))
 	url = strings.ReplaceAll(url, "{sort}", sort)
 	req, _ := http.NewRequest("GET", url, nil)
-	client := &http.Client{Timeout: time.Second * 5}
-	// fcdns := NewCachedDNS(dnsCacheRefreshInterval)
-	// client := &http.Client{
-	// 	Transport: otelhttp.NewTransport(&customTransport{
-	// 		RoundTripper: &http.Transport{
-	// 			MaxIdleConns:        100, //最大空闲连接数
-	// 			MaxConnsPerHost:     10,
-	// 			MaxIdleConnsPerHost: 10,               //每个主机最大空闲连接数
-	// 			IdleConnTimeout:     30 * time.Second, //空闲连接超时时间
-	// 			DialContext:         fcdns.dialWithCachedDNS,
-	// 		},
-	// 	}),
-	// 	Timeout: 10 * time.Second, // 设置超时时间
-	// }
+	tr := &http.Transport{
+		MaxIdleConns:        100, //最大空闲连接数
+		MaxConnsPerHost:     10,
+		MaxIdleConnsPerHost: 10,               //每个主机最大空闲连接数
+		IdleConnTimeout:     30 * time.Second, //空闲连接超时时间
+	}
+	client := &http.Client{Timeout: time.Second * 5, Transport: tr}
 	resp, err := client.Do(req)
 	if err != nil {
 		fmt.Println("get request failed:", err)
+		time.Sleep(5 * time.Second)
+		resp, _ = client.Do(req)
 		//return false
 	}
 	defer resp.Body.Close()
