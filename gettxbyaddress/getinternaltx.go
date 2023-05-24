@@ -1,10 +1,9 @@
-package main
+package gettxbyaddress
 
 import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"strings"
 	"time"
 )
 
@@ -29,19 +28,10 @@ type InterResponseData struct {
 	InterResult []InterResult `json:"result"`
 }
 
-//asc
-
-func getInternalTxInfoFromEtherScan(txhash string) InterResponseData {
-	url := "https://api.etherscan.io/api?module=account&action=txlistinternal&txhash={txhash}&apikey=KXTV96AQDTB5F1M6CKPSJH69ZJ7EF5R713"
-	url = strings.ReplaceAll(url, "{txhash}", txhash)
+func GetInternalTxInfoFromEtherScan(txhash, apiKey string) (*InterResponseData, error) {
+	url := fmt.Sprintf("https://api.etherscan.io/api?module=account&action=txlistinternal&txhash=%s&apikey=%s", txhash, apiKey)
 	req, _ := http.NewRequest("GET", url, nil)
-	tr := &http.Transport{
-		MaxIdleConns:        100, //最大空闲连接数
-		MaxConnsPerHost:     10,
-		MaxIdleConnsPerHost: 10,               //每个主机最大空闲连接数
-		IdleConnTimeout:     30 * time.Second, //空闲连接超时时间
-	}
-	client := &http.Client{Timeout: time.Second * 5, Transport: tr}
+	client := &http.Client{Timeout: time.Second * 5}
 	resp, err := client.Do(req)
 	for err != nil {
 		fmt.Println("get request failed:", err)
@@ -52,13 +42,14 @@ func getInternalTxInfoFromEtherScan(txhash string) InterResponseData {
 
 	if resp.StatusCode != http.StatusOK {
 		fmt.Printf("Error get:%d\n", resp.StatusCode)
+		return nil, fmt.Errorf("error http code:%d", resp.StatusCode)
 		//return false
 	}
 
 	blocks := InterResponseData{}
-	err = json.NewDecoder(resp.Body).Decode(&blocks)
-	if err != nil {
-		fmt.Println(err)
-	}
-	return blocks
+	_ = json.NewDecoder(resp.Body).Decode(&blocks)
+	// if err != nil {
+	// 	fmt.Println(err)
+	// }
+	return &blocks, nil
 }
