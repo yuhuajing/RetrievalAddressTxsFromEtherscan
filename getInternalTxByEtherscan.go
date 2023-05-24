@@ -43,11 +43,10 @@ func getInternalTxInfoFromEtherScan(txhash string) InterResponseData {
 	}
 	client := &http.Client{Timeout: time.Second * 5, Transport: tr}
 	resp, err := client.Do(req)
-	if err != nil {
+	for err != nil {
 		fmt.Println("get request failed:", err)
-		time.Sleep(5 * time.Second)
-		resp, _ = client.Do(req)
-		//return false
+		time.Sleep(10 * time.Second)
+		resp, err = client.Do(req)
 	}
 	defer resp.Body.Close()
 

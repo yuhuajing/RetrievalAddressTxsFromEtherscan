@@ -100,7 +100,6 @@ func parseInTxToCSV(res []Result) {
 	for _, txRes := range res {
 		interTx := getInternalTxInfoFromEtherScan(txRes.Hash)
 		for i := 0; i < len(interTx.InterResult); i++ {
-
 			if !addressToERC20[interTx.InterResult[i].From] {
 				if checkIsERC20(interTx.InterResult[i].From) {
 					ERC20From = "ERC20"

@@ -18,7 +18,23 @@ var (
 	addressToERC20                   map[string]bool
 )
 
+func init() {
+	addressToERC20 = make(map[string]bool)
+
+}
+
 func main() {
+	jobPool := NewJobPool(3)
+
+	// for i := 0; i < 10; i++ {
+	// 	job := Job{func() {
+	// 		fmt.Printf("job %d is running by worker \n", i)
+	// 	}}
+	// 	time.Sleep(1 * time.Second)
+	// 	jobPool.Submit(job)
+	// }
+	defer jobPool.Stop()
+
 	flag.StringVar(&address, "address", "", "Get all transactions of this address")
 	flag.IntVar(&startBlockHeight, "blockNumber", 0, "Target the beginning block number,default:0")
 	flag.IntVar(&endBlockHeight, "lowblockNumber", 0, "Target the end block number, default:latest")
@@ -57,8 +73,9 @@ func main() {
 	// defer ticker1.Stop()
 	//for range ticker1.C {}
 	count := 0
+	latestblockNum = 0
 	for _startblockNum < int(latestblockNum) {
-		endblockNum = int64(_startblockNum) + 50000
+		endblockNum = int64(_startblockNum) + 300000
 		if endblockNum > latestblockNum {
 			endblockNum = latestblockNum
 		}
@@ -69,6 +86,12 @@ func main() {
 		}
 		page := 1
 		for page <= 100 {
+			// time.Sleep(1 * time.Second)
+			// job := Job{func() {
+			// 	transactionsArray := getTxInfoFromEtherScan(addr, int64(_startblockNum), endblockNum, page, 100, "asc")
+
+			// }}
+			// jobPool.Submit(job)
 			transactionsArray := getTxInfoFromEtherScan(addr, int64(_startblockNum), endblockNum, page, 100, "asc")
 			count++
 			if count == 5 {

@@ -38,13 +38,6 @@ type ResponseData struct {
 	Result  []Result `json:"result"`
 }
 
-type customTransport struct {
-	http.RoundTripper
-	//AuthorizationBearerToken string
-}
-
-//asc
-
 func getTxInfoFromEtherScan(addr string, start, end int64, page int, offset int, sort string) ResponseData {
 	url := "https://api.etherscan.io/api?module=account&action=txlist&address={addr}&startblock={start}&endblock={end}&page={page}&offset={offset}&sort={sort}&apikey=KXTV96AQDTB5F1M6CKPSJH69ZJ7EF5R713"
 	url = strings.ReplaceAll(url, "{start}", strconv.Itoa(int(start)))
@@ -62,10 +55,10 @@ func getTxInfoFromEtherScan(addr string, start, end int64, page int, offset int,
 	}
 	client := &http.Client{Timeout: time.Second * 5, Transport: tr}
 	resp, err := client.Do(req)
-	if err != nil {
+	for err != nil {
 		fmt.Println("get request failed:", err)
-		time.Sleep(5 * time.Second)
-		resp, _ = client.Do(req)
+		time.Sleep(10 * time.Second)
+		resp, err = client.Do(req)
 		//return false
 	}
 	defer resp.Body.Close()

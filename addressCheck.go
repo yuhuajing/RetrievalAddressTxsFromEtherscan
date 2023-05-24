@@ -36,7 +36,7 @@ func checkIsERC20(addr string) bool {
 	resp, err := client.Do(req)
 	for err != nil {
 		fmt.Println("get request failed:", err)
-		time.Sleep(5 * time.Second)
+		time.Sleep(10 * time.Second)
 		resp, err = client.Do(req)
 		//return false
 	}
