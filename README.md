@@ -10,7 +10,7 @@ go build -o ./getAddrAllTxForMac
 ```
 
 ## Imput parameters
-```json
+```golang
  ./getAddrAllTxForMac -h  
 Usage of ./getAddrAllTxForMac:
   -address string
@@ -23,7 +23,7 @@ Usage of ./getAddrAllTxForMac:
 
 ## Usage
 
-```json
+```golang
 ./getAddrAllTxForMac  --address="xxx"
 ```
 ## Output 
