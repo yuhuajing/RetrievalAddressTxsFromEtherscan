@@ -33,7 +33,7 @@ Local CSV file name txInternalRes.csv and txRes.csv
 ## All Transaction of this address: 0x7F5b9e41D6dcCtxRes.csv
 
 responsed struct:
-```json
+```golang
 type Result struct {
 	BlockNumber       string `json:"blockNumber"`
 	TimeStamp         string `json:"timeStamp"`
