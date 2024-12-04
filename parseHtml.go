@@ -24,8 +24,8 @@ func GetFirstTxByAddress(addr string) string {
 	return ""
 }
 
-func getHtml(addr string) string {
-	etherScanAddr = strings.ReplaceAll(etherScanAddr, "{addr}", addr)
+func getHtml(etherScanAddr string) string {
+	etherScanAddr = strings.ReplaceAll(etherScanAddr, "{addr}", etherScanAddr)
 	req, _ := http.NewRequest("GET", etherScanAddr, nil)
 	req.Header.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/76.0.3776.0 Safari/537.36")
 	client := &http.Client{Timeout: time.Second * 5}

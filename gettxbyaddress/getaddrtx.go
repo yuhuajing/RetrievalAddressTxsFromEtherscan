@@ -49,15 +49,10 @@ func GetTxInfoFromEtherScan(addr string, start, end int64, page, offset int, sor
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		fmt.Printf("Error get:%d\n", resp.StatusCode)
-		//fmt.Errorf("http code:%d", resp.StatusCode)
 		return nil, fmt.Errorf("error http code:%d", resp.StatusCode)
 	}
 
 	blocks := ResponseData{}
 	_ = json.NewDecoder(resp.Body).Decode(&blocks)
-	// if err != nil {
-	// 	fmt.Println(err)
-	// }
 	return &blocks, nil
 }

@@ -22,9 +22,9 @@ func ParseInTxToCSV(res *[]gettxbyaddress.Result, apiKey string) error {
 	for _, txRes := range *res {
 		interTx, _ := gettxbyaddress.GetInternalTxInfoFromEtherScan(txRes.Hash, apiKey)
 		for i := 0; i < len(interTx.InterResult); i++ {
-			ERC20From := checkmapERC20(interTx.InterResult[i].From, apiKey)
-			ERC20To := checkmapERC20(interTx.InterResult[i].To, apiKey)
-			writer.Write([]string{
+			ERC20From := checkERC20(interTx.InterResult[i].From, apiKey)
+			ERC20To := checkERC20(interTx.InterResult[i].To, apiKey)
+			err := writer.Write([]string{
 				txRes.Hash,
 				interTx.InterResult[i].BlockNumber,
 				interTx.InterResult[i].TimeStamp,
@@ -41,6 +41,9 @@ func ParseInTxToCSV(res *[]gettxbyaddress.Result, apiKey string) error {
 				interTx.InterResult[i].IsError,
 				interTx.InterResult[i].ErrCode,
 			})
+			if err != nil {
+				return err
+			}
 		}
 	}
 	return nil

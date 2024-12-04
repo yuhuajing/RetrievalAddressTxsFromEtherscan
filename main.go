@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"main/addresscheck"
 	"main/ethclient"
 	"main/export"
 	"main/gettxbyaddress"
@@ -12,51 +13,50 @@ import (
 
 var (
 	address                          string
-	startBlockHeight, endBlockHeight int
-	latestblockNum                   int64
-	apiKey                           = "KXTV96AQDTB5F1M6CKPSJH69ZJ7EF5R713"
-	endblockNum                      = int64(0)
-	count                            = 0
+	startBlockHeight, endBlockHeight int64
+	//from                             int64
+	apiKey = ""
+	//to                               = int64(0)
+	count = 0
 )
 
 func main() {
 	flag.StringVar(&address, "address", "", "Get all transactions of this address")
-	flag.IntVar(&startBlockHeight, "fromblockNumber", 0, "Target the beginning block number,default:0")
-	flag.IntVar(&endBlockHeight, "endblockNumber", 0, "Target the end block number, default:latest")
+	flag.Int64Var(&startBlockHeight, "from", 0, "Target the beginning block number,default:0")
+	flag.Int64Var(&endBlockHeight, "to", 0, "Target the end block number, default:latest")
 	flag.Parse()
 
-	// if address == "" || !addresscheck.CheckAddress(address) {
-	// 	fmt.Println("Provide address or an invalid address")
-	// 	return
-	// }
+	if address == "" || !addresscheck.CheckAddress(address) {
+		fmt.Println("Provide address or an invalid address")
+		return
+	}
 
 	if endBlockHeight == 0 {
-		latestblockNum = ethclient.GetLatestBlockNum()
-	} else {
-		latestblockNum = int64(endBlockHeight)
+		endBlockHeight = ethclient.GetLatestBlockNum()
 	}
 
-	startblock, _ := gettxbyaddress.GetTxInfoFromEtherScan(address, 0, latestblockNum, 1, 1, "asc", apiKey)
-	startblockNum := startblock.Result[0].BlockNumber
-	_startblockNum, _ := strconv.Atoi(startblockNum)
+	firstTxBlock, _ := gettxbyaddress.GetTxInfoFromEtherScan(address, startBlockHeight, endBlockHeight, 1, 1, "asc", apiKey)
+	firstTxBlockNumber := firstTxBlock.Result[0].BlockNumber
+	_firstNum, _ := strconv.Atoi(firstTxBlockNumber)
 
-	if startBlockHeight > _startblockNum {
-		_startblockNum = startBlockHeight
+	if startBlockHeight < int64(_firstNum) {
+		startBlockHeight = int64(_firstNum)
 	}
 
-	for _startblockNum < int(latestblockNum) {
-		endblockNum = int64(_startblockNum) + 50000
-		if endblockNum > latestblockNum {
-			endblockNum = latestblockNum
+	for startBlockHeight < endBlockHeight {
+		to := startBlockHeight + 50000
+		if to > endBlockHeight {
+			to = endBlockHeight
 		}
-		lastblock, _ := gettxbyaddress.GetTxInfoFromEtherScan(address, int64(_startblockNum), endblockNum, 100, 100, "asc", apiKey)
+		allTx, _ := gettxbyaddress.GetTxInfoFromEtherScan(address, startBlockHeight, to, 100, 100, "asc", apiKey)
 
-		for len(lastblock.Result) == 100 {
-			endblockNum -= 5000
-			time.Sleep(1 * time.Second)
+		if len(allTx.Result) == 100 {
+			to -= 5000
+			//time.Sleep(1 * time.Second)
 		}
-		if parseTxArray(int64(_startblockNum), endblockNum) {
-			_startblockNum = int(endblockNum)
+
+		if parseTxArray(startBlockHeight, to) {
+			startBlockHeight = to
 		}
 	}
 }

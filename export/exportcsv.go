@@ -20,8 +20,8 @@ func ParseTxToCSV(res *[]gettxbyaddress.Result, apiKey string) error {
 	defer writer.Flush()
 
 	for _, txRes := range *res {
-		ERC20 := checkmapERC20(txRes.To, apiKey)
-		writer.Write([]string{
+		ERC20 := checkERC20(txRes.To, apiKey)
+		err := writer.Write([]string{
 			txRes.BlockNumber,
 			txRes.TimeStamp,
 			txRes.Hash,
@@ -44,6 +44,9 @@ func ParseTxToCSV(res *[]gettxbyaddress.Result, apiKey string) error {
 			txRes.MethodId,
 			txRes.FunctionName,
 		})
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }

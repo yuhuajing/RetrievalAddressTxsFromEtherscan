@@ -2,7 +2,7 @@ package export
 
 import "main/addresscheck"
 
-func checkmapERC20(address, apiKey string) string {
+func checkERC20(address, apiKey string) string {
 	if !AddressToERC20[address] {
 		isERC, _ := addresscheck.CheckIsERC20(address, apiKey)
 		if isERC {

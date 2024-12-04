@@ -1,49 +1,5 @@
 package main
 
-// type goroutinePool struct {
-// 	jobs           chan func()
-// 	workers        int
-// 	jobsNum        int
-// 	finishCallback func()
-// }
-
-// func (jobspool *goroutinePool) NewJobPool(workers int, jobsNum int) {
-// 	jobspool.jobs = make(chan func(), jobsNum)
-// 	jobspool.workers = workers
-// 	jobspool.jobsNum = jobsNum
-// }
-
-// func (jobspool *goroutinePool) AddJob(job func()) {
-// 	jobspool.jobs <- job
-// }
-
-// func (jobspool *goroutinePool) Start() {
-// 	for i := 0; i < jobspool.workers; i++ {
-// 		go func() {
-// 			for {
-// 				job, ok := <-jobspool.jobs
-// 				if !ok {
-// 					break
-// 				}
-// 				job()
-// 			}
-// 		}()
-// 	}
-
-// 	if jobspool.finishCallback != nil {
-// 		jobspool.finishCallback()
-// 	}
-
-// }
-
-// func (jobspool *goroutinePool) Stop() {
-// 	close(jobspool.jobs)
-// }
-
-// func (jobspool *goroutinePool) Finish(callback func()) {
-// 	jobspool.finishCallback = callback
-// }
-
 type Job struct {
 	task func()
 }
