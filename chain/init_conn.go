@@ -1,4 +1,4 @@
-package ethclient
+package chain
 
 import (
 	"github.com/ethereum/go-ethereum/ethclient"
@@ -11,8 +11,8 @@ var (
 )
 
 func init() {
-	client, err = ethclient.Dial("https://rpc.sepolia.org")
-	if err == nil {
+	client, err = ethclient.Dial("https://bsc.drpc.org")
+	if err != nil {
 		log.Fatalf("ethclient connection err = %v", err)
 	}
 }

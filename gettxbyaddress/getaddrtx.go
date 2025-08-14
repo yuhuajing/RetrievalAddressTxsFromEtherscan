@@ -3,7 +3,10 @@ package gettxbyaddress
 import (
 	"encoding/json"
 	"fmt"
+	"io"
+	"log"
 	"net/http"
+	"net/url"
 	"time"
 )
 
@@ -36,20 +39,32 @@ type ResponseData struct {
 	Result  []Result `json:"result"`
 }
 
-func GetTxInfoFromEtherScan(addr string, start, end int64, page, offset int, sort string, apiKey string) (*ResponseData, error) {
-	url := fmt.Sprintf("https://api.etherscan.io/api?module=account&action=txlist&address=%s&startblock=%d&endblock=%d&page=%d&offset=%d&sort=%s&apikey=%s", addr, start, end, page, offset, sort, apiKey)
-	req, _ := http.NewRequest("GET", url, nil)
-	client := &http.Client{Timeout: time.Second * 5}
+func GetTxInfoFromEtherScan(addr string, start, end, page, offset int, sort string, apiKey string) (*ResponseData, error) {
+	api := fmt.Sprintf("https://api.etherscan.io/v2/api?chainid=56&module=account&action=txlist&address=%s&startblock=%d&endblock=%d&page=%d&offset=%d&sort=%s&apikey=%s", addr, start, end, page, offset, sort, apiKey)
+	req, _ := http.NewRequest("GET", api, nil)
+
+	uri, err := url.Parse("http://127.0.0.1:50925")
+
+	client := &http.Client{Timeout: time.Minute * 3, Transport: &http.Transport{
+		// 设置代理，从环境变量中获取
+		Proxy: http.ProxyURL(uri),
+	}}
+
 	resp, err := client.Do(req)
-	for err != nil {
-		fmt.Println("get request failed:", err)
-		time.Sleep(10 * time.Second)
-		resp, err = client.Do(req)
+	//for err != nil {
+	//	fmt.Println("get request failed:", err)
+	//	time.Sleep(10 * time.Second)
+	//	resp, err = client.Do(req)
+	//}
+
+	if err != nil {
+		log.Fatalf("get request err = %v:", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("error http code:%d", resp.StatusCode)
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("get txlist response status code %d, body: %s", resp.StatusCode, string(body))
 	}
 
 	blocks := ResponseData{}
